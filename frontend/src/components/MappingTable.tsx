@@ -1,5 +1,6 @@
 import type { Band, ElementType, Side } from "../types/domain";
 import { ELEMENT_TYPE_LABELS, SOURCE_COLORS, SOURCE_LABELS, STATE_LABELS } from "../types/domain";
+import { formatWidth } from "../calculations/precision";
 
 const ELEMENT_OPTIONS: ElementType[] = ["non_utilise", "accotement", "trottoir", "bau", "cycle", "voie", "tpc"];
 const SIDE_OPTIONS: Side[] = ["gauche", "droite"];
@@ -7,9 +8,10 @@ const SIDE_OPTIONS: Side[] = ["gauche", "droite"];
 interface Props {
   bands: Band[];
   onOverride: (bandId: string, side: Side, elementType: ElementType) => void;
+  decimals: number;
 }
 
-export default function MappingTable({ bands, onOverride }: Props) {
+export default function MappingTable({ bands, onOverride, decimals }: Props) {
   if (bands.length === 0) {
     return <p className="help">Aucune bande détectée pour le moment — lancez l'extraction.</p>;
   }
@@ -67,8 +69,8 @@ export default function MappingTable({ bands, onOverride }: Props) {
               <div className="badge-label">{SOURCE_LABELS[band.source]}</div>
             </td>
             <td>
-              {band.width_min?.toFixed(2) ?? "–"} / {band.width_mean?.toFixed(2) ?? "–"} /{" "}
-              {band.width_max?.toFixed(2) ?? "–"}
+              {formatWidth(band.width_min, decimals)} / {formatWidth(band.width_mean, decimals)} /{" "}
+              {formatWidth(band.width_max, decimals)}
             </td>
             <td>{band.sample_count}</td>
           </tr>
