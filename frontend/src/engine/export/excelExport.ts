@@ -57,14 +57,24 @@ function colLetter(n: number): string {
   return s;
 }
 
+/** Number format string for the configured décimales (Précisions tab) —
+ * e.g. 2 -> "0.00" — applied to width/delta columns so the workbook's own
+ * display matches the on-screen tables instead of Excel's default general
+ * format, which can show long floating-point tails. */
+function widthNumFmt(decimals: number): string {
+  return decimals > 0 ? `0.${"0".repeat(decimals)}` : "0";
+}
+
 export async function buildWorkbook(
   samples: WidthSample[],
   thresholds: Threshold[],
   deltaSeuilM: number,
   comparisonRows: ComparisonRow[],
   log: LogEntry[] = [],
+  precisionDecimals = 2,
 ): Promise<ExcelJS.Workbook> {
   const wb = new ExcelJS.Workbook();
+  const numFmt = widthNumFmt(precisionDecimals);
 
   // "Non utilisé" bands are explicitly outside the gabarit analysis scope
   // (see dxfExport.ts) — excluded here for the same reason, so they don't
@@ -114,6 +124,7 @@ export async function buildWorkbook(
       // exports read as one system instead of two independent palettes.
       colorFill(cell, SERIES_COLOR[state]);
       donneesWs.getColumn(col).width = 22;
+      donneesWs.getColumn(col).numFmt = numFmt;
     });
     masterPks.forEach((pk, rowIdx) => {
       const row = rowIdx + 2;
@@ -386,6 +397,7 @@ export async function buildWorkbook(
 
     for (let c = 1; c <= synthCol + 1 + synthPairGroups.length * 3; c++) comparatifWs.getColumn(c).width = 16;
     comparatifWs.getColumn(1).width = 10;
+    for (const col of [4, 5, 6, 7, 9, 11]) comparatifWs.getColumn(col).numFmt = numFmt;
   }
 
   if (log.length > 0) {
